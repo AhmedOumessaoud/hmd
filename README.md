@@ -16,7 +16,7 @@ Upload the contents of `dist/` to any static web host. No Node dependencies are 
 - Arabic/French copy: `dist/js/translations.js`.
 - Order validation and interactions: `dist/js/app.js`.
 - PDF layout, order message: `dist/js/pdf.js`.
-- Brand styling and breakpoints: `dist/css/style.css`, `responsive.css`, and the reference-matching layer `reference.css`.
+- Brand styling and breakpoints: `dist/css/style.css`, `responsive.css`, the reference layer `reference.css`, and the portrait mobile layout in `mobile.css` (up to 767px).
 - If the phone or address changes, also update the visible footer, contact links and FAQ copy in index.html/translations.js.
 
 The supplied materials consisted of composite design references. The logo is cropped from the reference. On the user's subsequent request, six new photographic illustrations and a transparent product lineup were generated using the built-in ImageGen tool. The lineup uses the original reference as the packaging source; AI reconstruction may introduce small lettering differences. Original product crops remain available without the `-v2` suffix for replacement. The industrial building is explicitly captioned as an illustration. Product classifications follow the supplied brief; technical compatibility must be confirmed by the company. Asset paths and generation prompts are recorded in `ASSETS.md`.

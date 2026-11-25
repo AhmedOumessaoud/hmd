@@ -7,3 +7,6 @@ content.ar.benefits=['جودة عالية','قوة التصاق','حلول لل�
 content.fr.benefits=['Haute qualité','Adhérence','Pose & finition','Solutions variées','Facilité de pose'];
 content.ar.apps=[['pool','المسابح','الملاءمة التقنية تُؤكد مع الشركة'],['facade','الواجهات','Malaga Monocouche'],['tiles','الأرضيات والمساحات الداخلية','الزليج والسيراميك · الرخام والحجر']];
 content.fr.apps=[['pool','Piscines','Compatibilité à confirmer'],['facade','Façades','Malaga Monocouche'],['tiles','Sols & intérieurs','Carrelage, marbre et pierre']];
+
+translations.ar.whyLead="لماذا تختار";
+translations.fr.whyLead="Pourquoi choisir";
