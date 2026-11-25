@@ -4,7 +4,9 @@ Static HTML5, CSS and vanilla JavaScript site. No build process or backend requi
 
 ## Run
 
-From this directory run `python -m http.server 8080 --directory dist` and open http://localhost:8080. Use HTTP rather than opening index.html directly because JavaScript modules and the PDF font use fetch.
+Open `dist/index.html` directly by double-clicking: the page, order flow and PDF generation support `file://`. Alternatively run `python -m http.server 8080 --directory dist` and open http://localhost:8080.
+
+The production page uses a classic `js/site.bundle.js`, with embedded PDF font and logo data so local files do not need fetch or module loading. After changing JavaScript source modules, run `python build.py` to rebuild this bundle. The HTML includes populated initial Arabic content and SVG icons so it remains visible before JavaScript initializes.
 
 ## Deploy
 
