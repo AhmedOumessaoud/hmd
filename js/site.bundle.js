@@ -114,9 +114,9 @@ form.addEventListener('submit',async e=>{
   if(key!==draftKey||!prepared){const ready=await prepareDraft();if(!ready)return}
   let canShare=false;try{canShare=!!navigator.canShare?.({files:[prepared.pdf.file]})}catch{}
   if(canShare){
-   const sharing=navigator.share({files:[prepared.pdf.file],title:prepared.order.id,text:whatsappMessage(prepared.order)});
+   const sharing=navigator.share({files:[prepared.pdf.file],title:'HMD Cementario · +212 653 454 498 · '+prepared.order.id,text:whatsappMessage(prepared.order)});
    download();renderConfirmation();showStep(3);
-   try{await sharing;$('#handoff-status').textContent=t('shareComplete')}catch(err){if(err.name==='AbortError'){$('#handoff-status').textContent=t('shareCancelled')}else{window.location.href=whatsappURL(prepared.order);$('#handoff-status').textContent=t('attach')}}
+   try{await sharing;$('#handoff-status').textContent=t('shareComplete');window.location.href=whatsappURL(prepared.order)}catch(err){if(err.name==='AbortError'){$('#handoff-status').textContent=t('shareCancelled')}else{window.location.href=whatsappURL(prepared.order);$('#handoff-status').textContent=t('attach')}}
   }else{
    const popup=window.open(whatsappURL(prepared.order),'_blank');if(popup)popup.opener=null;
    download();renderConfirmation();showStep(3);$('#handoff-status').textContent=t('attach');
@@ -128,6 +128,9 @@ function renderConfirmation(){const o=prepared.order;$('#confirmation').innerHTM
 function download(){if(!prepared)return;const a=document.createElement('a');a.href=blobURL;a.download=prepared.pdf.filename;a.click()}
 Object.assign(translations.ar,{confirm:'تأكيد الطلب والمتابعة لواتساب',success:'تم تجهيز وتحميل PDF وبدء المشاركة. تأكيد الإرسال يتم داخل واتساب.',attach:'تم فتح واتساب برسالة الطلب وتحميل PDF. هذا المتصفح لا يرفق الملفات تلقائياً؛ أرفق الملف المحمّل داخل المحادثة.',shareComplete:'تمت المشاركة عبر الجهاز. راجع المحادثة لتأكيد الإرسال إلى الشركة.',shareCancelled:'تم إلغاء المشاركة. ملف PDF المحمّل ما زال متوفراً في التنزيلات.'});
 Object.assign(translations.fr,{confirm:'Valider la commande vers WhatsApp',success:'Le PDF est préparé et téléchargé. Confirmez l’envoi dans WhatsApp.',attach:'WhatsApp s’ouvre avec le message et le PDF est téléchargé. Ce navigateur ne joint pas automatiquement les fichiers : ajoutez le PDF dans la conversation.',shareComplete:'Partage effectué sur votre appareil. Vérifiez la conversation et le destinataire.',shareCancelled:'Partage annulé. Le PDF reste disponible dans vos téléchargements.'});
+Object.assign(translations.ar,{confirm:'تأكيد الطلب إلى واتساب الشركة',shareComplete:'تمت المشاركة. جارٍ فتح محادثة HMD Cementario على +212 653 454 498.',attach:'تم فتح محادثة HMD Cementario على +212 653 454 498 برسالة الطلب. أرفق PDF المحمّل إذا لم تتم مشاركته.',recipient:'المستلم: HMD Cementario · +212 653 454 498. في نافذة مشاركة PDF، اختر واتساب ثم هذا الرقم.'});
+Object.assign(translations.fr,{confirm:'Valider vers WhatsApp HMD Cementario',shareComplete:'Partage effectué. Ouverture de HMD Cementario au +212 653 454 498.',attach:'La conversation HMD Cementario au +212 653 454 498 est ouverte avec votre commande. Joignez le PDF téléchargé si nécessaire.',recipient:'Destinataire : HMD Cementario · +212 653 454 498. Dans le partage du PDF, choisissez WhatsApp puis ce numéro.'});
+const recipientHint=document.createElement('p');recipientHint.className='hint';recipientHint.dataset.t='recipient';form.querySelector('.actions').before(recipientHint);
 $('#year').textContent=new Date().getFullYear();translate();if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target)}}),{threshold:.1});$$('.section').forEach(s=>observer.observe(s))}
 
 })();

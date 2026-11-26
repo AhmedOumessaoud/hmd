@@ -18,3 +18,5 @@ Import this repository. Use Root Directory `.` (leave it empty in the dashboard)
 Open `index.html` directly, or run `python -m http.server 8080` from this folder.
 
 Orders use one validation button. A valid form prepares the PDF in the background, so clicking validation can download it and immediately open native sharing with the PDF plus complete order message. The customer selects WhatsApp/recipient and confirms in the operating system or WhatsApp. Browsers without native file sharing automatically open the official WhatsApp conversation with the message and download the PDF; attaching that file remains manual because a wa.me URL cannot carry attachments. There are no secondary send/share buttons on the result screen. No backend or paid API is required.
+
+The company WhatsApp destination is **+212 653 454 498** (`212653454498`). The form displays this recipient, and completing native sharing also opens this company's conversation with the order message. Native file sharing still requires the customer to select the recipient.
