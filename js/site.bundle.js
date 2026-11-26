@@ -88,10 +88,46 @@ $('#clear').onclick=()=>{clearCart();renderRows()};$('#continue').onclick=()=>{i
 $('#language').onclick=()=>{lang=lang==='ar'?'fr':'ar';try{localStorage.setItem('hmd-language',lang)}catch{}translate()};$('.mobile-menu').onclick=()=>{const open=$('nav').classList.toggle('open');$('.mobile-menu').setAttribute('aria-expanded',open)};$$('nav a').forEach(a=>a.onclick=()=>{$('nav').classList.remove('open');$('.mobile-menu').setAttribute('aria-expanded','false')});
 function showDetail(id){const p=products.find(p=>p.id===id);$('#detail-content').innerHTML=`<img src="assets/images/${p.image}" alt="${p.name}"><h2 dir="ltr">${p.name}</h2><p>${p[lang]}</p><strong dir="ltr">25 KG ${p.classification?'· '+p.classification:''} ${p.reference?'· '+p.reference:''}</strong><p>${t('price')}</p><p>${t('compatibility')}</p><button class="button full" id="detail-add">${t('add')}</button>`;$('#detail-add').onclick=()=>{setQuantity(p.id,cart[p.id]+1);notify(t('added'));$('#detail-dialog').close()};refreshIcons();$('#detail-dialog').showModal()}
 for(const d of $$('dialog')){d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()})}
-form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const customer=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));if(!customer.name||!customer.phone||!customer.city){$('#form-error').textContent=t('required');return}const digits=customer.phone.replace(/[\s()+.\-]/g,'');if(!/^\d{8,15}$/.test(digits)){$('#form-error').textContent=t('phoneError');form.elements.phone.focus();return}if(!total()){showStep(1);$('#cart-error').textContent=t('empty');return}const whatsappWindow=window.open('about:blank','_blank');busy=true;$('#confirm').disabled=true;$('#confirm').textContent=t('generating');$('#form-error').textContent='';try{const now=new Date(),date=new Intl.DateTimeFormat('fr-MA',{timeZone:company.timezone,dateStyle:'short',timeStyle:'short'}).format(now);const id=`HMD-${new Intl.DateTimeFormat('en-CA',{timeZone:company.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now).replaceAll('-','')}-${crypto.randomUUID().slice(0,8).toUpperCase()}`;const order={id,date,customer,items:selected(),total:total()};const pdf=await generatePDF(order);if(blobURL)URL.revokeObjectURL(blobURL);blobURL=URL.createObjectURL(pdf.blob);prepared={order,pdf};renderConfirmation();showStep(3);download();if(whatsappWindow){whatsappWindow.opener=null;whatsappWindow.location.href=whatsappURL(order)}}catch(err){whatsappWindow?.close();console.error(err);$('#form-error').textContent=t('pdfError')}finally{busy=false;$('#confirm').disabled=false;$('#confirm').textContent=t('confirm')}});
-function renderConfirmation(){const o=prepared.order;$('#confirmation').innerHTML=`<p>${t('reference')}: <strong dir="ltr">${o.id}</strong></p><p>${o.total} ${t('bags')} · ${o.total*25} KG · ${o.total*25/1000} ${t('tonnes')}</p>`;$('#send-whatsapp').href=whatsappURL(o);let can=false;try{can=!!navigator.canShare?.({files:[prepared.pdf.file]})}catch{}$('#native-share').hidden=!can}
+let draftKey='', draftPromise=null, draftVersion=0;
+function readCustomer(){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))}
+function customerValid(c){return c.name&&c.city&&/^\d{8,15}$/.test(c.phone.replace(/[\s()+.\-]/g,''))&&total()>0}
+function prepareDraft(){
+ const customer=readCustomer(),key=JSON.stringify({customer,items:selected()});
+ if(!customerValid(customer)){draftVersion++;draftKey='';$('#confirm').disabled=false;$('#confirm').textContent=t('confirm');return Promise.resolve(null)}
+ if(key===draftKey&&draftPromise)return draftPromise;
+ const version=++draftVersion;draftKey=key;$('#confirm').disabled=true;$('#confirm').textContent=t('generating');
+ draftPromise=(async()=>{try{const now=new Date();const order={id:`HMD-${new Intl.DateTimeFormat('en-CA',{timeZone:company.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now).replaceAll('-','')}-${crypto.randomUUID().slice(0,8).toUpperCase()}`,date:new Intl.DateTimeFormat('fr-MA',{timeZone:company.timezone,dateStyle:'short',timeStyle:'short'}).format(now),customer,items:selected(),total:total()};const pdf=await generatePDF(order);if(version!==draftVersion)return null;if(blobURL)URL.revokeObjectURL(blobURL);blobURL=URL.createObjectURL(pdf.blob);prepared={order,pdf};return prepared}catch(err){if(version===draftVersion){draftKey='';$('#form-error').textContent=t('pdfError')}return null}finally{if(version===draftVersion){$('#confirm').disabled=false;$('#confirm').textContent=t('confirm');refreshIcons()}}})();return draftPromise;
+}
+form.addEventListener('input',()=>{if(!busy)prepareDraft()});
+form.addEventListener('change',()=>{if(!busy)prepareDraft()});
+window.addEventListener('cartchange',()=>{draftVersion++;draftKey='';draftPromise=null});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;const customer=readCustomer();
+ if(!customer.name||!customer.phone||!customer.city){$('#form-error').textContent=t('required');return}
+ if(!/^\d{8,15}$/.test(customer.phone.replace(/[\s()+.\-]/g,''))){$('#form-error').textContent=t('phoneError');form.elements.phone.focus();return}
+ if(!total()){showStep(1);$('#cart-error').textContent=t('empty');return}
+ $('#form-error').textContent='';busy=true;
+ try{
+  const key=JSON.stringify({customer,items:selected()});
+  // The PDF is prepared while valid customer details are entered, preserving
+  // the validation click's user activation for native file sharing.
+  if(key!==draftKey||!prepared){const ready=await prepareDraft();if(!ready)return}
+  let canShare=false;try{canShare=!!navigator.canShare?.({files:[prepared.pdf.file]})}catch{}
+  if(canShare){
+   const sharing=navigator.share({files:[prepared.pdf.file],title:prepared.order.id,text:whatsappMessage(prepared.order)});
+   download();renderConfirmation();showStep(3);
+   try{await sharing;$('#handoff-status').textContent=t('shareComplete')}catch(err){if(err.name==='AbortError'){$('#handoff-status').textContent=t('shareCancelled')}else{window.location.href=whatsappURL(prepared.order);$('#handoff-status').textContent=t('attach')}}
+  }else{
+   const popup=window.open(whatsappURL(prepared.order),'_blank');if(popup)popup.opener=null;
+   download();renderConfirmation();showStep(3);$('#handoff-status').textContent=t('attach');
+   if(!popup)window.location.href=whatsappURL(prepared.order);
+  }
+ }catch(err){console.error(err);$('#form-error').textContent=t('pdfError')}finally{busy=false;$('#confirm').disabled=false;$('#confirm').textContent=t('confirm');refreshIcons()}
+});
+function renderConfirmation(){const o=prepared.order;$('#confirmation').innerHTML=`<p>${t('reference')}: <strong dir="ltr">${o.id}</strong></p><p>${o.total} ${t('bags')} ? ${o.total*25} KG ? ${o.total*25/1000} ${t('tonnes')}</p>`}
 function download(){if(!prepared)return;const a=document.createElement('a');a.href=blobURL;a.download=prepared.pdf.filename;a.click()}
-$('#download').onclick=download;$('#native-share').onclick=async()=>{if(!prepared)return;try{await navigator.share({files:[prepared.pdf.file],title:prepared.order.id,text:whatsappMessage(prepared.order)})}catch(e){if(e.name!=='AbortError')notify(t('attach'))}};
+Object.assign(translations.ar,{confirm:'تأكيد الطلب والمتابعة لواتساب',success:'تم تجهيز وتحميل PDF وبدء المشاركة. تأكيد الإرسال يتم داخل واتساب.',attach:'تم فتح واتساب برسالة الطلب وتحميل PDF. هذا المتصفح لا يرفق الملفات تلقائياً؛ أرفق الملف المحمّل داخل المحادثة.',shareComplete:'تمت المشاركة عبر الجهاز. راجع المحادثة لتأكيد الإرسال إلى الشركة.',shareCancelled:'تم إلغاء المشاركة. ملف PDF المحمّل ما زال متوفراً في التنزيلات.'});
+Object.assign(translations.fr,{confirm:'Valider la commande vers WhatsApp',success:'Le PDF est préparé et téléchargé. Confirmez l’envoi dans WhatsApp.',attach:'WhatsApp s’ouvre avec le message et le PDF est téléchargé. Ce navigateur ne joint pas automatiquement les fichiers : ajoutez le PDF dans la conversation.',shareComplete:'Partage effectué sur votre appareil. Vérifiez la conversation et le destinataire.',shareCancelled:'Partage annulé. Le PDF reste disponible dans vos téléchargements.'});
 $('#year').textContent=new Date().getFullYear();translate();if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target)}}),{threshold:.1});$$('.section').forEach(s=>observer.observe(s))}
 
 })();
