@@ -31,4 +31,8 @@ Only quantities and language are stored in localStorage. Customer details and PD
 
 The PDF is downloaded after generation, with a repeat download option. Native file sharing appears only when supported. A separate WhatsApp button opens the official company conversation with the order text; it cannot attach a PDF automatically. Customers must attach their downloaded PDF, or use native sharing and select a recipient. Native sharing requires HTTPS or localhost and device/browser support. Google Fonts supplies the website fonts, with local system fallbacks. jsPDF, AutoTable and the PDF Arabic font are served locally.
 
+The order document now follows the supplied bilingual design: architectural header, customer and supplier panels, illustrated product table, bag/kg/tonne totals, pending status and an unsigned confirmation area. The app opens the official WhatsApp conversation after PDF generation with the complete order text. If the popup is blocked, the WhatsApp button remains available. Native sharing includes both the PDF and the full order message; the customer chooses the app and recipient and confirms sending. No WhatsApp message is sent automatically.
+
+PDF pictures are embedded locally in `dist/js/pdf-images.js` so direct file opening works. Recreate them after image changes with `python prepare-pdf-assets.py`, then run `python build.py`.
+
 Quantities range from 0 to 999999 bags per product. Technical suitability, pricing, availability and delivery must be confirmed by HMD Cementario. There is no payment, login or backend database.
