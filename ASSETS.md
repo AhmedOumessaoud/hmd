@@ -1,5 +1,11 @@
 # Generated assets
 
+## High quality logo and icons
+
+`dist/assets/images/logo-hd.svg` is a clean vector reconstruction of the supplied brand, with all lettering converted to outlines. `logo-hd.png` is its transparent 4800px-wide raster export. `logo-mark.svg` is the matching symbol. The initial ImageGen logo attempt was rejected because of glow/halo artifacts; the delivered logo uses native vector paths for crisp edges. Original cropped logo.png is retained.
+
+`dist/assets/icons/` contains 23 individual SVG icons, including the WhatsApp mark. Other interface icons use Lucide; its license is in `dist/js/vendor/LUCIDE-LICENSE`. Rebuild the icon exports with `node create-icons.cjs`. Download/share/order buttons now display icons as well.
+
 Mode: built-in ImageGen. All production assets are copied into this checkout and optimized as WebP. The logo and original product crops are retained from the supplied reference. No entire reference screenshot is used as the page background.
 
 ## Generation prompts

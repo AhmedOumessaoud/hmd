@@ -3,7 +3,7 @@ from pathlib import Path
 import re,base64,json
 root=Path(__file__).resolve().parent
 dist=root/'dist'
-assets={'font':base64.b64encode((dist/'assets/fonts/Amiri-Regular.ttf').read_bytes()).decode(),'logo':'data:image/png;base64,'+base64.b64encode((dist/'assets/images/logo.png').read_bytes()).decode()}
+assets={'font':base64.b64encode((dist/'assets/fonts/Amiri-Regular.ttf').read_bytes()).decode(),'logo':'data:image/png;base64,'+base64.b64encode((dist/'assets/images/logo-hd.png').read_bytes()).decode()}
 chunks=['window.HMD_PDF_ASSETS='+json.dumps(assets)+';','(()=>{\n"use strict";']
 for name in ['products','cart','translations','pdf','app']:
     source=(dist/f'js/{name}.js').read_text(encoding='utf-8')
