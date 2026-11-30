@@ -10,3 +10,9 @@
 .product-card .product-visual{height:290px;padding-top:64px}
 @media(max-width:800px){.product-card .add-product{top:8px;left:8px;width:46px;height:46px;min-width:46px;min-height:46px}.product-card .add-product svg{width:25px;height:25px}.product-card .product-visual{height:230px;padding-top:56px}}
 @media(max-width:540px){.product-card .add-product{top:6px;left:6px;width:44px;height:44px;min-width:44px;min-height:44px}.product-card .product-visual{height:210px;padding-top:52px}}
+@media(max-width:800px){
+ .product-card{padding-bottom:70px}
+ .product-card .add-product{top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);width:48px;height:48px;min-width:48px;min-height:48px}
+ .product-card .add-product:hover{transform:translateX(-50%) scale(1.06)}
+ .product-card .product-visual{height:210px;padding-top:14px}
+}
