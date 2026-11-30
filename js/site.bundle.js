@@ -32,6 +32,24 @@ translations.ar.whyLead="لماذا تختار";
 translations.fr.whyLead="Pourquoi choisir";
 
 
+// Product information supplied in the printed HMD brochure.
+const brochure={
+ rouge:{ar:['التصاق ممتاز ومقاومة ميكانيكية عالية','سهل الاستعمال','مناسب للبناء الجديد والترميم والتشطيبات'],fr:['Excellente adhérence et haute résistance mécanique','Facile à utiliser','Construction neuve, rénovation et finition']},
+ bleu:{ar:['مظهر أبيض ناصع لنتيجة جمالية','مقاومة عالية ومتانة تدوم','مناسب للزليج والسيراميك','تركيب داخلي وخارجي'],fr:['Blanc éclatant pour une finition esthétique','Haute résistance et durabilité','Pour carrelage et céramique','Pose intérieure et extérieure']},
+ cecol:{ar:['للبلاط والرخام والحجر الطبيعي، بما فيها الأحجام الكبيرة','التصاق عالٍ على مختلف أنواع الأسطح','مقاوم للعوامل الجوية والصقيع','للأرضيات والواجهات، داخلياً وخارجياً'],fr:['Carrelage, marbre et pierre naturelle, y compris grands formats','Forte adhérence sur différents supports','Résiste aux intempéries et au gel','Sols et façades, en intérieur et en extérieur']}
+};
+products.find(p=>p.id==='cecol').reference='EN 12004';
+Object.assign(products.find(p=>p.id==='cecol'),{ar:'ملاط لاصق للبلاط والرخام والحجر الطبيعي',fr:'Mortier-colle pour carrelage, marbre et pierre naturelle'});
+content.ar.benefits=['التصاق عالٍ','داخلي وخارجي','متانة تدوم','تشطيب متقن','سهل الاستعمال'];
+content.fr.benefits=['Forte adhérence','Intérieur & extérieur','Durabilité','Finition soignée','Facile à utiliser'];
+content.ar.why=['التصاق ممتاز ومقاومة ميكانيكية عالية مع Malagacol C2.','بياض ناصع وتشطيب جمالي مع Malagacol C2TE.','CeCol للأرضيات والواجهات والرخام والحجر الطبيعي.','CeCol مقاوم للعوامل الجوية والصقيع.','منتجات سهلة الاستعمال بأكياس 25 كلغ.'];
+content.fr.why=['Malagacol C2 : adhérence et résistance mécanique.','Malagacol C2TE : blancheur et finition esthétique.','CeCol pour sols, façades, marbre et pierre naturelle.','CeCol résiste aux intempéries et au gel.','Des produits faciles à utiliser, en sacs de 25 KG.'];
+for(const l of ['ar','fr'])Object.assign(translations[l],l==='ar'?{
+ heroDesc:'ملاط لاصق وإسمنت أبيض للتركيب والتشطيب، بحلول للاستعمال الداخلي والخارجي.',
+ guideTitle:'طريقة الاستعمال في 4 خطوات',guideIntro:'دليل تطبيق الملاط اللاصق لتركيب البلاط والرخام والحجر الطبيعي.',
+ guide1:'تحضير المزيج',guide1Text:'حضّر المزيج بواسطة خلاط كهربائي.',guide2:'تطبيق اللاصق',guide2Text:'وزّع اللاصق على السطح باستعمال مسطرة مسننة.',guide3:'وضع البلاط',guide3Text:'ضع البلاط أو الرخام أو الحجر الطبيعي على اللاصق.',guide4:'الضبط النهائي',guide4Text:'اضبط الاستواء بميزان التسوية والمطرقة والإسفنجات.',
+ consumption:'الاستهلاك التقريبي',consumptionText:'4–5 كلغ/م²',storage:'التخزين',storageText:'يُحفظ في مكان جاف.',guideNote:'الاستهلاك تقريبي حسب النشرة. أكّد تفاصيل التطبيق والملاءمة مع الشركة حسب المنتج والسطح.'
+}:{heroDesc:'Mortiers-colles et ciments blancs pour la pose et la finition, en intérieur et en extérieur.',guideTitle:'La pose en 4 étapes',guideIntro:'Guide de pose au mortier-colle pour carrelage, marbre et pierre naturelle.',guide1:'Préparer le mélange',guide1Text:'Préparez le mélange avec un malaxeur électrique.',guide2:'Appliquer la colle',guide2Text:'Étalez la colle sur le support avec une spatule crantée.',guide3:'Poser le revêtement',guide3Text:'Posez le carrelage, le marbre ou la pierre naturelle sur la colle.',guide4:'Régler la finition',guide4Text:'Ajustez avec un niveau, un maillet et des éponges.',consumption:'Consommation indicative',consumptionText:'4–5 kg/m²',storage:'Stockage',storageText:'À conserver dans un endroit sec.',guideNote:'Consommation indicative selon la brochure. Confirmez les modalités de pose et la compatibilité selon le produit et le support.'});
 let fontPromise;
 async function fontData(){if(window.HMD_PDF_ASSETS?.font)return window.HMD_PDF_ASSETS.font;return fontPromise??=fetch('assets/fonts/Amiri-Regular.ttf').then(r=>r.arrayBuffer()).then(b=>{let s='';for(const v of new Uint8Array(b))s+=String.fromCharCode(v);return btoa(s)})}
 async function generatePDF(order){
@@ -86,7 +104,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('#order-rows').addEventListener('change',e=>{if(!e.target.dataset.qty)return;const input=e.target;if(input.value.trim()===''||!validQuantity(input.value)){$('#cart-error').textContent=t('quantityError');input.value=cart[input.dataset.qty];return}setQuantity(input.dataset.qty,input.value);$('#cart-error').textContent=''});
 $('#clear').onclick=()=>{clearCart();renderRows()};$('#continue').onclick=()=>{if(!total()){$('#cart-error').textContent=t('empty');return}$('#cart-error').textContent='';showStep(2);form.elements.name.focus()};$('#back').onclick=()=>showStep(1);$('#edit-order').onclick=()=>{invalidatePrepared();renderRows()};
 $('#language').onclick=()=>{lang=lang==='ar'?'fr':'ar';try{localStorage.setItem('hmd-language',lang)}catch{}translate()};$('.mobile-menu').onclick=()=>{const open=$('nav').classList.toggle('open');$('.mobile-menu').setAttribute('aria-expanded',open)};$$('nav a').forEach(a=>a.onclick=()=>{$('nav').classList.remove('open');$('.mobile-menu').setAttribute('aria-expanded','false')});
-function showDetail(id){const p=products.find(p=>p.id===id);$('#detail-content').innerHTML=`<img src="assets/images/${p.image}" alt="${p.name}"><h2 dir="ltr">${p.name}</h2><p>${p[lang]}</p><strong dir="ltr">25 KG ${p.classification?'· '+p.classification:''} ${p.reference?'· '+p.reference:''}</strong><p>${t('price')}</p><p>${t('compatibility')}</p><button class="button full" id="detail-add">${t('add')}</button>`;$('#detail-add').onclick=()=>{setQuantity(p.id,cart[p.id]+1);notify(t('added'));$('#detail-dialog').close()};refreshIcons();$('#detail-dialog').showModal()}
+function showDetail(id){const p=products.find(p=>p.id===id);$('#detail-content').innerHTML=`<img src="assets/images/${p.image}" alt="${p.name}"><h2 dir="ltr">${p.name}</h2><p>${p[lang]}</p><strong dir="ltr">25 KG ${p.classification?'· '+p.classification:''} ${p.reference?'· '+p.reference:''}</strong><ul class="product-facts">${(brochure[p.id]?.[lang]||[]).map(v=>`<li>${icon('circle-check')}${esc(v)}</li>`).join('')}</ul><p>${t('price')}</p><p>${t('compatibility')}</p><button class="button full" id="detail-add">${t('add')}</button>`;$('#detail-add').onclick=()=>{setQuantity(p.id,cart[p.id]+1);notify(t('added'));$('#detail-dialog').close()};refreshIcons();$('#detail-dialog').showModal()}
 for(const d of $$('dialog')){d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()})}
 let draftKey='', draftPromise=null, draftVersion=0;
 function readCustomer(){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))}
